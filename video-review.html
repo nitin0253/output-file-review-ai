@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Website Review — Spyne Ops</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17,24,39,0.7);
+            --bg-card-hover: rgba(17,24,39,0.9);
+            --border: rgba(56,189,248,0.15);
+            --border-hover: rgba(56,189,248,0.4);
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56,189,248,0.25);
+            --success: #34d399;
+            --success-glow: rgba(52,211,153,0.2);
+            --danger: #f87171;
+            --danger-glow: rgba(248,113,113,0.2);
+            --warning: #fbbf24;
+            --warning-glow: rgba(251,191,36,0.2);
+            --purple: #a78bfa;
+            --purple-glow: rgba(167,139,250,0.2);
+        }
+        [data-theme="light"] {
+            --bg-primary: #f1f5f9;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255,255,255,0.85);
+            --bg-card-hover: rgba(255,255,255,0.95);
+            --border: rgba(15,23,42,0.1);
+            --border-hover: rgba(15,23,42,0.25);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent: #0284c7;
+            --accent-glow: rgba(2,132,199,0.12);
+            --success: #059669;
+            --success-glow: rgba(5,150,105,0.1);
+            --danger: #dc2626;
+            --danger-glow: rgba(220,38,38,0.1);
+            --warning: #d97706;
+            --warning-glow: rgba(217,119,6,0.1);
+            --purple: #7c3aed;
+            --purple-glow: rgba(124,58,237,0.1);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        [data-theme="dark"] body {
+            background-image:
+                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(56,189,248,0.06) 0%, transparent 60%),
+                linear-gradient(rgba(56,189,248,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56,189,248,0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Header */
+        .app-header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+        .app-header .brand { display:flex; align-items:center; gap:12px; cursor:pointer; }
+        .app-header .brand img { height:28px; border-radius:5px; padding:3px 6px; background:#fff; }
+        .app-header .brand-label {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+        .header-actions { display:flex; align-items:center; gap:12px; }
+        .btn-sm {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-sm:hover { border-color: var(--border-hover); color: var(--text-primary); }
+        .user-badge {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 12px; color: var(--text-secondary);
+        }
+        .avatar {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: #fff;
+        }
+
+        /* Auth screen */
+        .auth-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 56px);
+            padding: 24px;
+        }
+        .auth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            backdrop-filter: blur(16px);
+        }
+        .auth-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .auth-card p { font-size: 13px; color: var(--text-secondary); margin-bottom: 32px; }
+        .g-signin-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 12px 28px;
+            background: #fff; color: #333;
+            border: none; border-radius: 8px;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .g-signin-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+        .g-signin-btn svg { width: 18px; height: 18px; }
+
+        /* Tabs */
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+        .tab-btn {
+            padding: 14px 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { color: var(--text-secondary); }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .tab-content { display: none; padding: 24px; }
+        .tab-content.active { display: block; }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+            transition: border-color 0.3s, transform 0.2s;
+        }
+        .stat-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+        .stat-value.accent { color: var(--accent); }
+        .stat-value.success { color: var(--success); }
+        .stat-value.danger { color: var(--danger); }
+        .stat-value.warning { color: var(--warning); }
+        .stat-value.purple { color: var(--purple); }
+        .stat-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Breakdown rows */
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .breakdown-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .breakdown-card h3 {
+            font-size: 12px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.8px; color: var(--text-secondary); margin-bottom: 16px;
+        }
+        .breakdown-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .breakdown-row:last-child { border-bottom: none; }
+        .breakdown-label { font-size: 13px; color: var(--text-secondary); }
+        .breakdown-value { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; }
+
+        /* Bar chart */
+        .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .bar-label { font-size: 12px; color: var(--text-secondary); min-width: 120px; text-align: right; }
+        .bar-track { flex: 1; height: 24px; background: rgba(56,189,248,0.08); border-radius: 4px; overflow: hidden; position: relative; }
+        .bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; display:flex; align-items:center; padding-left:8px; }
+        .bar-fill span { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; color:#fff; white-space:nowrap; }
+
+        /* Data table */
+        .table-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-box:focus { border-color: var(--accent); }
+        .search-box::placeholder { color: var(--text-muted); }
+        select.filter-select {
+            padding: 10px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+        }
+        .data-table thead th {
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .data-table thead th:hover { color: var(--accent); }
+        .data-table tbody tr {
+            transition: background 0.15s;
+        }
+        .data-table tbody tr:hover { background: var(--accent-glow); }
+        .data-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        .data-table .enterprise-col { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .data-table .team-col { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .data-table .num { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+        .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .badge-sv { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+        .badge-wh { background: var(--purple-glow); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+        .badge-both { background: var(--warning-glow); color: var(--warning); border: 1px solid rgba(251,191,36,0.3); }
+        .badge-none { background: rgba(100,116,139,0.1); color: var(--text-muted); border: 1px solid rgba(100,116,139,0.2); }
+        .badge-active { background: var(--success-glow); color: var(--success); border: 1px solid rgba(52,211,153,0.3); }
+        .badge-configured { background: var(--warning-glow); color: var(--warning); border: 1px solid rgba(251,191,36,0.3); }
+        .badge-inactive { background: var(--danger-glow); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
+        .badge-y { background: var(--success-glow); color: var(--success); border: 1px solid rgba(52,211,153,0.3); }
+        .badge-n { background: var(--danger-glow); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
+        .badge-err { background: var(--warning-glow); color: var(--warning); border: 1px solid rgba(251,191,36,0.3); }
+
+        /* Scanner panel */
+        .scan-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .scan-panel h3 {
+            font-size: 14px; font-weight: 700; margin-bottom: 8px;
+        }
+        .scan-panel p {
+            font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.6;
+        }
+        .scan-url-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            outline: none;
+            margin-bottom: 12px;
+        }
+        .scan-url-input:focus { border-color: var(--accent); }
+        .btn-scan {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.15s;
+        }
+        .btn-scan:hover { transform: translateY(-1px); }
+        .btn-scan:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .scan-result {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .scan-result .ok { color: var(--success); }
+        .scan-result .fail { color: var(--danger); }
+        .scan-result .warn { color: var(--warning); }
+        .scan-result .info { color: var(--accent); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* Links */
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat-value { font-size: 22px; }
+            .tab-btn { padding: 12px 14px; font-size: 11px; }
+            .data-table { font-size: 12px; }
+        }
+
+        /* Pulse animation for scan */
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+        .scanning { animation: pulse 1.2s ease-in-out infinite; }
+
+        /* Page transitions */
+        .page-view { display: none; }
+        .page-view.active { display: block; }
+
+        /* Tooltip */
+        .tip { position: relative; cursor: help; }
+        .tip::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 10;
+        }
+        .tip:hover::after { opacity: 1; }
+
+        .link-icon {
+            display: inline-flex; align-items: center; color: var(--accent);
+            font-size: 12px; opacity: 0.7; transition: opacity 0.2s;
+        }
+        .link-icon:hover { opacity: 1; }
+
+        /* Admin */
+        .admin-panel {
+            max-width: 480px;
+            margin: 40px auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+        }
+        .admin-panel h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+        .admin-panel input {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            margin-bottom: 12px;
+        }
+        .admin-panel input:focus { border-color: var(--accent); }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .row-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 8px 0;
+        }
+        .hidden { display: none !important; }
+
+        /* Glow effect for live status */
+        .glow-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .glow-dot.green { background: var(--success); box-shadow: 0 0 6px var(--success); }
+        .glow-dot.red { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+        .glow-dot.yellow { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+        .glow-dot.gray { background: var(--text-muted); }
+
+        /* Summary mini bars */
+        .mini-bar-track {
+            width: 80px; height: 6px;
+            background: rgba(56,189,248,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .mini-bar-fill {
+            height: 100%; border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        .theme-toggle {
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        .theme-toggle:hover { border-color: var(--border-hover); color: var(--text-primary); }
+        .theme-toggle svg { width: 16px; height: 16px; }
+        [data-theme="dark"] .theme-toggle .sun { display: none; }
+        [data-theme="light"] .theme-toggle .moon { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<header class="app-header">
+    <div class="brand" onclick="location.reload()">
+        <img alt="spyne" src="data:image/jpeg;base64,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">
+        <span class="brand-label">Video Website Review</span>
+    </div>
+    <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+            <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <div id="user-info" class="user-badge hidden">
+            <div class="avatar" id="user-avatar">?</div>
+            <span id="user-email"></span>
+            <button class="btn-sm" id="logout-btn">Logout</button>
+        </div>
+    </div>
+</header>
+
+<!-- ═══════════════════ AUTH ═══════════════════ -->
+<div id="page-auth" class="page-view active">
+    <div class="auth-screen">
+        <div class="auth-card">
+            <h2>Video Website Review</h2>
+            <p>Sign in with your Spyne account to verify video delivery on dealer VDPs</p>
+            <button class="g-signin-btn" id="google-signin-btn" onclick="triggerGoogleSignIn()">
+                <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                Sign in with Google
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════ ADMIN ═══════════════════ -->
+<div id="page-admin" class="page-view">
+    <div class="admin-panel">
+        <h2>Admin — Allowed Emails</h2>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:16px;">
+            Only listed emails can access this dashboard. Edit the <code>AUTH_ALLOWED_EMAILS</code> array in the HTML source to add or remove users.
+        </p>
+        <div id="admin-users-list" style="font-size:13px;line-height:2;color:var(--text-secondary);"></div>
+        <button class="btn-sm" style="margin-top:20px;" onclick="showPage('page-main')">← Back to Dashboard</button>
+    </div>
+</div>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div id="page-main" class="page-view">
+    <div class="tab-bar">
+        <button class="tab-btn active" data-tab="tab-overview">Overview</button>
+        <button class="tab-btn" data-tab="tab-rooftops">Rooftops</button>
+        <button class="tab-btn" data-tab="tab-scanner">VDP Scanner</button>
+    </div>
+
+    <!-- ───── OVERVIEW TAB ───── -->
+    <div id="tab-overview" class="tab-content active">
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="breakdown-grid">
+            <div class="breakdown-card">
+                <h3>Delivery Method Breakdown</h3>
+                <div id="delivery-breakdown"></div>
+            </div>
+            <div class="breakdown-card">
+                <h3>Video Live Status</h3>
+                <div id="video-live-breakdown"></div>
+            </div>
+        </div>
+        <div class="breakdown-card" style="margin-bottom:24px;">
+            <h3>Video Live by Delivery Method</h3>
+            <div id="delivery-bars"></div>
+        </div>
+    </div>
+
+    <!-- ───── ROOFTOPS TAB ───── -->
+    <div id="tab-rooftops" class="tab-content">
+        <div class="table-controls">
+            <input class="search-box" id="search-input" placeholder="Search enterprise, team, or website…" autocomplete="off">
+            <select class="filter-select" id="filter-delivery">
+                <option value="">All Delivery</option>
+                <option value="SmartView">SmartView</option>
+                <option value="Webhook">Webhook</option>
+                <option value="Both">Both</option>
+                <option value="Not Configured">Not Configured</option>
+            </select>
+            <select class="filter-select" id="filter-video">
+                <option value="">All Video Status</option>
+                <option value="Y">Video Live</option>
+                <option value="N">No Video</option>
+                <option value="ERROR">Error</option>
+            </select>
+            <select class="filter-select" id="filter-status">
+                <option value="">All Script Status</option>
+                <option value="Active">Active</option>
+                <option value="Configured">Configured</option>
+                <option value="Not Active">Not Active</option>
+            </select>
+            <button class="btn-sm" id="export-csv-btn" title="Export filtered data as CSV">
+                <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                CSV
+            </button>
+        </div>
+        <div class="row-count" id="row-count"></div>
+        <div class="table-wrap">
+            <table class="data-table" id="data-table">
+                <thead>
+                    <tr>
+                        <th data-col="0">#</th>
+                        <th data-col="1">Enterprise</th>
+                        <th data-col="2">Team</th>
+                        <th data-col="3">Website</th>
+                        <th data-col="4">Total</th>
+                        <th data-col="5">Delivered</th>
+                        <th data-col="6">Rejected</th>
+                        <th data-col="7">Delivery</th>
+                        <th data-col="8">Script</th>
+                        <th data-col="9">VDPs</th>
+                        <th data-col="10">Video Live</th>
+                        <th data-col="11">Count</th>
+                        <th data-col="12">Status</th>
+                        <th data-col="13">Scraper</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ───── SCANNER TAB ───── -->
+    <div id="tab-scanner" class="tab-content">
+        <div class="scan-panel">
+            <h3>Quick VDP Video Check</h3>
+            <p>
+                Enter a dealer website URL to check for Spyne video indicators on the VDP.
+                This performs a basic HTML scan via <code>fetch()</code>.
+                <strong>Note:</strong> SmartView-injected video loads dynamically via JavaScript
+                and may not be detected by this method. For full detection, use the
+                Puppeteer-based scraper files linked in the Rooftops tab.
+            </p>
+            <input class="scan-url-input" id="scan-url" placeholder="https://www.dealerwebsite.com" autocomplete="off">
+            <div style="display:flex;gap:12px;align-items:center;">
+                <button class="btn-scan" id="btn-do-scan" onclick="runQuickScan()">Scan VDP</button>
+                <span id="scan-status" style="font-size:12px;color:var(--text-muted);"></span>
+            </div>
+            <div class="scan-result hidden" id="scan-result"></div>
+        </div>
+
+        <div class="scan-panel">
+            <h3>Detection Signals</h3>
+            <p>The scanner checks for these video indicators in the page DOM:</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;font-size:12px;">
+                <div><span class="badge badge-sv">spyne_player</span> Spyne video player class</div>
+                <div><span class="badge badge-sv">spyne_iframe</span> iframe[src*="spyne.ai"]</div>
+                <div><span class="badge badge-sv">smartview_script</span> SmartView JS tag</div>
+                <div><span class="badge badge-wh">video_element</span> &lt;video&gt; with src</div>
+                <div><span class="badge badge-wh">mp4_src</span> .mp4 URL in source</div>
+                <div><span class="badge badge-both">reel_reserve</span> reel-reserve container</div>
+                <div><span class="badge badge-both">yt_vimeo_iframe</span> YouTube/Vimeo embed</div>
+                <div><span class="badge badge-both">spyne_video_url</span> spynecdn video URL</div>
+            </div>
+        </div>
+
+        <div class="scan-panel">
+            <h3>Scan History</h3>
+            <p>Recent scans from this browser session are saved locally.</p>
+            <div id="scan-history" style="font-size:12px;color:var(--text-secondary);">No scans yet.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ═══════════════════ CONFIG ═══════════════════
+const GOOGLE_CLIENT_ID = '108193022090-pqojr6seugmdmth5jrah9rgisjgn2q28.apps.googleusercontent.com';
+const AUTH_ALLOWED_EMAILS = [
+    'nitin.kumar@spyne.ai',
+    'praveen@spyne.ai',
+    'sumit.rana@spyne.ai',
+    'kishor@spyne.ai',
+    'ajay.devrani@spyne.co.in',
+    'raj.tripathi@spyne.ai',
+    'ranbir.manoranjan@spyne.ai',
+    'khushi.gautam@spyne.co.in',
+    'shweta.gupta@spyne.co.in',
+    'tannu.singh@spyne.co.in',
+    'vijay.gautam@spyne.co.in',
+    'karmendra.singh@spyne.co.in',
+    'anup.gupta@spyne.co.in',
+    'dhruv.kumar@spyne.co.in',
+    'sahil.kumar@spyne.co.in'
+];
+const AUTH_SESSION_KEY = 'spyne_video_review_auth_v1';
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTghfzaJW9VrG9R0BTHvi8KAOgItzcNKhQ2w0721KPyNIXgTUgn6_DK66_NpScWu3BWkRfIh2DCmjjR/pub?gid=1520911180&single=true&output=csv';
+
+let ALL_DATA = [];
+let currentUser = null;
+let sortCol = -1, sortAsc = true;
+
+// ═══════════════════ THEME ═══════════════════
+(function() {
+    try {
+        const saved = localStorage.getItem('vr_theme');
+        if (saved) document.documentElement.dataset.theme = saved;
+    } catch(_) {}
+})();
+document.getElementById('theme-toggle').addEventListener('click', () => {
+    const r = document.documentElement;
+    const next = r.dataset.theme === 'dark' ? 'light' : 'dark';
+    r.dataset.theme = next;
+    try { localStorage.setItem('vr_theme', next); } catch(_) {}
+});
+
+// ═══════════════════ AUTH ═══════════════════
+function decodeJwt(token) {
+    const base64 = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    return JSON.parse(decodeURIComponent(atob(base64).split('').map(c =>
+        '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+}
+function handleCredentialResponse(response) {
+    const payload = decodeJwt(response.credential);
+    const email = payload.email;
+    if (!AUTH_ALLOWED_EMAILS.includes(email)) {
+        alert('Access denied. Your email is not authorized.');
+        return;
+    }
+    currentUser = { email, name: payload.name, picture: payload.picture };
+    try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUser)); } catch(_) {}
+    onAuthenticated();
+}
+function triggerGoogleSignIn() {
+    google.accounts.id.prompt();
+}
+function checkSession() {
+    try {
+        const saved = localStorage.getItem(AUTH_SESSION_KEY);
+        if (saved) {
+            currentUser = JSON.parse(saved);
+            if (AUTH_ALLOWED_EMAILS.includes(currentUser.email)) {
+                onAuthenticated();
+                return;
+            }
+        }
+    } catch(_) {}
+}
+function logout() {
+    currentUser = null;
+    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch(_) {}
+    showPage('page-auth');
+    document.getElementById('user-info').classList.add('hidden');
+}
+function onAuthenticated() {
+    document.getElementById('user-avatar').textContent = (currentUser.name || currentUser.email)[0].toUpperCase();
+    document.getElementById('user-email').textContent = currentUser.email;
+    document.getElementById('user-info').classList.remove('hidden');
+    if (location.search.includes('admin=1')) {
+        showPage('page-admin');
+        renderAdminPanel();
+    } else {
+        showPage('page-main');
+        loadSheetData();
+    }
+}
+function showPage(pageId) {
+    document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+}
+
+// ═══════════════════ TABS ═══════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+});
+
+// ═══════════════════ DATA ═══════════════════
+function parseCSV(text) {
+    const rows = [];
+    let cur = [], val = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQ) {
+            if (c === '"') {
+                if (text[i+1] === '"') { val += '"'; i++; }
+                else inQ = false;
+            } else { val += c; }
+        } else {
+            if (c === '"') { inQ = true; }
+            else if (c === ',') { cur.push(val.trim()); val = ''; }
+            else if (c === '\n' || c === '\r') {
+                if (c === '\r' && text[i+1] === '\n') i++;
+                cur.push(val.trim()); val = '';
+                if (cur.length > 1 || cur[0] !== '') rows.push(cur);
+                cur = [];
+            } else { val += c; }
+        }
+    }
+    cur.push(val.trim());
+    if (cur.length > 1 || cur[0] !== '') rows.push(cur);
+    return rows;
+}
+
+async function loadSheetData() {
+    try {
+        const res = await fetch(SHEET_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const rows = parseCSV(text);
+        if (rows.length < 2) throw new Error('No data rows');
+        const header = rows[0];
+        ALL_DATA = rows.slice(1).map((r, i) => ({
+            idx: i + 1,
+            enterprise: r[0] || '',
+            entId: r[1] || '',
+            team: r[2] || '',
+            teamId: r[3] || '',
+            website: r[4] || '',
+            total: parseInt(r[5]) || 0,
+            delivered: parseInt(r[6]) || 0,
+            rejected: parseInt(r[7]) || 0,
+            scraperLink: r[8] || '',
+            delivery: r[9] || '',
+            scriptStatus: r[10] || '',
+            vdpsChecked: parseInt(r[11]) || 0,
+            videoLive: (r[12] || '').toUpperCase(),
+            videoCount: parseInt(r[13]) || 0,
+            runStatus: r[14] || ''
+        }));
+        renderOverview();
+        renderTable();
+    } catch(e) {
+        console.error('Failed to load sheet data:', e);
+        document.getElementById('stats-grid').innerHTML =
+            '<div class="stat-card"><div class="stat-label">Error</div><div style="font-size:13px;color:var(--danger)">Failed to load data: ' + e.message + '</div></div>';
+    }
+}
+
+// ═══════════════════ OVERVIEW ═══════════════════
+function renderOverview() {
+    const d = ALL_DATA;
+    const total = d.length;
+    const withWebsite = d.filter(r => r.website && r.website !== 'No website').length;
+    const videoY = d.filter(r => r.videoLive === 'Y').length;
+    const videoN = d.filter(r => r.videoLive === 'N').length;
+    const videoErr = d.filter(r => r.videoLive === 'ERROR').length;
+    const totalVideos = d.reduce((s,r) => s + r.total, 0);
+    const totalDelivered = d.reduce((s,r) => s + r.delivered, 0);
+
+    const smActive = d.filter(r => r.delivery === 'SmartView' && r.scriptStatus === 'Active').length;
+    const smConfigured = d.filter(r => r.delivery === 'SmartView' && r.scriptStatus === 'Configured').length;
+    const whActive = d.filter(r => r.delivery === 'Webhook' && r.scriptStatus === 'Active').length;
+    const both = d.filter(r => r.delivery === 'Both').length;
+    const notConf = d.filter(r => r.delivery === 'Not Configured').length;
+
+    document.getElementById('stats-grid').innerHTML = `
+        <div class="stat-card">
+            <div class="stat-label">Total Rooftops</div>
+            <div class="stat-value accent">${total}</div>
+            <div class="stat-sub">${withWebsite} with website</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Video Live on VDP</div>
+            <div class="stat-value success">${videoY}</div>
+            <div class="stat-sub">${total ? Math.round(videoY/total*100) : 0}% of rooftops</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">No Video Detected</div>
+            <div class="stat-value danger">${videoN}</div>
+            <div class="stat-sub">${videoErr} errors during scan</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Videos Produced</div>
+            <div class="stat-value purple">${totalVideos.toLocaleString()}</div>
+            <div class="stat-sub">${totalDelivered.toLocaleString()} delivered</div>
+        </div>
+    `;
+
+    // Delivery breakdown
+    const deliveryGroups = {};
+    d.forEach(r => { const k = r.delivery || 'Unknown'; deliveryGroups[k] = (deliveryGroups[k]||0)+1; });
+    document.getElementById('delivery-breakdown').innerHTML = Object.entries(deliveryGroups)
+        .sort((a,b) => b[1]-a[1])
+        .map(([k,v]) => `
+            <div class="breakdown-row">
+                <span class="breakdown-label">${deliveryBadge(k)} ${k}</span>
+                <span class="breakdown-value">${v}</span>
+            </div>`).join('');
+
+    // Video live breakdown
+    const vlGroups = { Y: videoY, N: videoN, ERROR: videoErr };
+    const noCheck = d.filter(r => !r.videoLive).length;
+    if (noCheck) vlGroups['Not Checked'] = noCheck;
+    document.getElementById('video-live-breakdown').innerHTML = Object.entries(vlGroups)
+        .map(([k,v]) => `
+            <div class="breakdown-row">
+                <span class="breakdown-label"><span class="glow-dot ${k==='Y'?'green':k==='N'?'red':k==='ERROR'?'yellow':'gray'}"></span>${k === 'Y' ? 'Video Live' : k === 'N' ? 'No Video' : k === 'ERROR' ? 'Scan Error' : k}</span>
+                <span class="breakdown-value">${v}</span>
+            </div>`).join('');
+
+    // Delivery x Video bars
+    const crossData = {};
+    d.forEach(r => {
+        const dk = r.delivery || 'Unknown';
+        if (!crossData[dk]) crossData[dk] = { y:0, n:0, err:0, none:0 };
+        if (r.videoLive === 'Y') crossData[dk].y++;
+        else if (r.videoLive === 'N') crossData[dk].n++;
+        else if (r.videoLive === 'ERROR') crossData[dk].err++;
+        else crossData[dk].none++;
+    });
+    const maxBar = Math.max(...Object.values(crossData).map(v => v.y+v.n+v.err+v.none));
+    document.getElementById('delivery-bars').innerHTML = Object.entries(crossData)
+        .sort((a,b) => (b[1].y+b[1].n+b[1].err+b[1].none)-(a[1].y+a[1].n+a[1].err+a[1].none))
+        .map(([k,v]) => {
+            const t = v.y+v.n+v.err+v.none;
+            const wY = t ? (v.y/maxBar*100) : 0;
+            const wN = t ? (v.n/maxBar*100) : 0;
+            const wE = t ? (v.err/maxBar*100) : 0;
+            const wO = t ? (v.none/maxBar*100) : 0;
+            return `<div class="bar-row">
+                <div class="bar-label">${k}</div>
+                <div class="bar-track" title="${v.y} live, ${v.n} no video, ${v.err} error, ${v.none} not checked">
+                    <div style="display:flex;height:100%;">
+                        <div style="width:${wY}%;background:var(--success);border-radius:4px 0 0 4px;"></div>
+                        <div style="width:${wN}%;background:var(--danger);"></div>
+                        <div style="width:${wE}%;background:var(--warning);"></div>
+                        <div style="width:${wO}%;background:var(--text-muted);opacity:0.3;border-radius:0 4px 4px 0;"></div>
+                    </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:12px;min-width:30px;text-align:right;">${t}</div>
+            </div>`;
+        }).join('') +
+        '<div style="display:flex;gap:16px;font-size:11px;color:var(--text-muted);margin-top:8px;">' +
+        '<span><span class="glow-dot green"></span>Live</span>' +
+        '<span><span class="glow-dot red"></span>No Video</span>' +
+        '<span><span class="glow-dot yellow"></span>Error</span>' +
+        '<span><span class="glow-dot gray"></span>Not Checked</span></div>';
+}
+
+function deliveryBadge(val) {
+    if (val === 'SmartView') return '<span class="badge badge-sv">SV</span>';
+    if (val === 'Webhook') return '<span class="badge badge-wh">WH</span>';
+    if (val === 'Both') return '<span class="badge badge-both">B</span>';
+    return '<span class="badge badge-none">—</span>';
+}
+
+// ═══════════════════ TABLE ═══════════════════
+function getFilteredData() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const fd = document.getElementById('filter-delivery').value;
+    const fv = document.getElementById('filter-video').value;
+    const fs = document.getElementById('filter-status').value;
+    let data = ALL_DATA.filter(r => {
+        if (q && !(r.enterprise.toLowerCase().includes(q) || r.team.toLowerCase().includes(q) || r.website.toLowerCase().includes(q))) return false;
+        if (fd && r.delivery !== fd) return false;
+        if (fv && r.videoLive !== fv) return false;
+        if (fs && r.scriptStatus !== fs) return false;
+        return true;
+    });
+    if (sortCol >= 0) {
+        const keys = ['idx','enterprise','team','website','total','delivered','rejected','delivery','scriptStatus','vdpsChecked','videoLive','videoCount','runStatus','scraperLink'];
+        const key = keys[sortCol];
+        data.sort((a,b) => {
+            let va = a[key], vb = b[key];
+            if (typeof va === 'number') return sortAsc ? va-vb : vb-va;
+            va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
+            return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        });
+    }
+    return data;
+}
+
+function renderTable() {
+    const data = getFilteredData();
+    document.getElementById('row-count').textContent = `Showing ${data.length} of ${ALL_DATA.length} rooftops`;
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = data.map(r => `
+        <tr>
+            <td class="num">${r.idx}</td>
+            <td class="enterprise-col" title="${esc(r.enterprise)}">${esc(r.enterprise)}</td>
+            <td class="team-col" title="${esc(r.team)}">${esc(r.team)}</td>
+            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                ${r.website && r.website !== 'No website'
+                    ? `<a href="${esc(r.website)}" target="_blank" rel="noopener" title="${esc(r.website)}">${shortUrl(r.website)}</a>`
+                    : '<span style="color:var(--text-muted)">—</span>'}
+            </td>
+            <td class="num">${r.total}</td>
+            <td class="num">${r.delivered}</td>
+            <td class="num">${r.rejected}</td>
+            <td>${deliveryBadgeInline(r.delivery)}</td>
+            <td>${scriptBadge(r.scriptStatus)}</td>
+            <td class="num">${r.vdpsChecked || '—'}</td>
+            <td>${videoLiveBadge(r.videoLive)}</td>
+            <td class="num">${r.videoCount || '—'}</td>
+            <td style="font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(r.runStatus)}">${esc(r.runStatus) || '—'}</td>
+            <td>${r.scraperLink && r.scraperLink.startsWith('http')
+                ? `<a href="${esc(r.scraperLink)}" target="_blank" class="link-icon" title="Open scraper file">
+                    <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>`
+                : '<span style="color:var(--text-muted);font-size:11px;">—</span>'}</td>
+        </tr>`).join('');
+}
+
+function deliveryBadgeInline(val) {
+    if (val === 'SmartView') return '<span class="badge badge-sv">SmartView</span>';
+    if (val === 'Webhook') return '<span class="badge badge-wh">Webhook</span>';
+    if (val === 'Both') return '<span class="badge badge-both">Both</span>';
+    if (val === 'Not Configured') return '<span class="badge badge-none">Not Configured</span>';
+    return '<span class="badge badge-none">—</span>';
+}
+function scriptBadge(val) {
+    if (val === 'Active') return '<span class="badge badge-active">Active</span>';
+    if (val === 'Configured') return '<span class="badge badge-configured">Configured</span>';
+    if (val === 'Not Active') return '<span class="badge badge-inactive">Not Active</span>';
+    return '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+}
+function videoLiveBadge(val) {
+    if (val === 'Y') return '<span class="badge badge-y"><span class="glow-dot green"></span>Yes</span>';
+    if (val === 'N') return '<span class="badge badge-n"><span class="glow-dot red"></span>No</span>';
+    if (val === 'ERROR') return '<span class="badge badge-err"><span class="glow-dot yellow"></span>Error</span>';
+    return '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+}
+function shortUrl(url) {
+    try { return new URL(url).hostname.replace(/^www\./,''); } catch(e) { return url; }
+}
+function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+// Sort
+document.querySelectorAll('.data-table thead th').forEach(th => {
+    th.addEventListener('click', () => {
+        const col = parseInt(th.dataset.col);
+        if (sortCol === col) sortAsc = !sortAsc;
+        else { sortCol = col; sortAsc = true; }
+        renderTable();
+    });
+});
+
+// Filter listeners
+['search-input','filter-delivery','filter-video','filter-status'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', renderTable);
+});
+
+// CSV export
+document.getElementById('export-csv-btn').addEventListener('click', () => {
+    const data = getFilteredData();
+    const header = 'Enterprise,Team,Website,Total,Delivered,Rejected,Delivery,Script Status,VDPs Checked,Video Live,Video Count,Run Status';
+    const csvRows = [header, ...data.map(r =>
+        [r.enterprise,r.team,r.website,r.total,r.delivered,r.rejected,r.delivery,r.scriptStatus,r.vdpsChecked,r.videoLive,r.videoCount,r.runStatus]
+        .map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')
+    )];
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'video_review_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+});
+
+// ═══════════════════ SCANNER ═══════════════════
+const CORS_PROXIES = [
+    url => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+    url => 'https://corsproxy.io/?' + encodeURIComponent(url)
+];
+
+async function runQuickScan() {
+    const urlInput = document.getElementById('scan-url');
+    let url = urlInput.value.trim();
+    if (!url) return;
+    if (!url.startsWith('http')) url = 'https://' + url;
+
+    const btn = document.getElementById('btn-do-scan');
+    const statusEl = document.getElementById('scan-status');
+    const resultEl = document.getElementById('scan-result');
+
+    btn.disabled = true;
+    statusEl.textContent = 'Scanning…';
+    statusEl.classList.add('scanning');
+    resultEl.classList.remove('hidden');
+    resultEl.innerHTML = '<span class="info">Fetching page via CORS proxy…</span>\n';
+
+    let html = null;
+    for (const proxy of CORS_PROXIES) {
+        try {
+            const proxyUrl = proxy(url);
+            const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(15000) });
+            if (res.ok) { html = await res.text(); break; }
+        } catch(e) { /* try next proxy */ }
+    }
+
+    if (!html) {
+        resultEl.innerHTML += '<span class="fail">✗ Could not fetch page. The site may block automated requests or require VPN.</span>\n';
+        btn.disabled = false;
+        statusEl.textContent = '';
+        statusEl.classList.remove('scanning');
+        saveScanHistory(url, 'FETCH_FAILED', []);
+        return;
+    }
+
+    resultEl.innerHTML += `<span class="ok">✓ Fetched ${(html.length/1024).toFixed(0)} KB of HTML</span>\n\n`;
+    resultEl.innerHTML += '<span class="info">Checking video indicators…</span>\n';
+
+    const checks = [
+        { name: 'spyne_player', test: /class\s*=\s*["'][^"']*spyne[_-]?player/i },
+        { name: 'spyne_iframe', test: /iframe[^>]+src\s*=\s*["'][^"']*spyne\.ai/i },
+        { name: 'smartview_script', test: /smartview|smart-view/i },
+        { name: 'video_element', test: /<video[\s>]/i },
+        { name: 'mp4_src', test: /\.mp4["')\s]/i },
+        { name: 'reel_reserve', test: /reel[_-]?reserve/i },
+        { name: 'yt_vimeo_iframe', test: /iframe[^>]+src\s*=\s*["'][^"']*(youtube\.com|vimeo\.com)/i },
+        { name: 'spyne_video_url', test: /spynecdn[^"']*\.mp4/i },
+        { name: 'spyne_cdn_ref', test: /cdn\.spyne\.ai|media\.spyne/i }
+    ];
+
+    const found = [];
+    checks.forEach(c => {
+        const match = c.test.test(html);
+        if (match) found.push(c.name);
+        resultEl.innerHTML += `  ${match ? '<span class="ok">✓</span>' : '<span class="fail">✗</span>'} ${c.name}\n`;
+    });
+
+    resultEl.innerHTML += '\n';
+    if (found.length > 0) {
+        resultEl.innerHTML += `<span class="ok">█ RESULT: Video indicators found (${found.length}): ${found.join(', ')}</span>\n`;
+        resultEl.innerHTML += '<span class="warn">⚠ Note: This is a basic HTML scan. Confirm on the actual page.</span>\n';
+    } else {
+        resultEl.innerHTML += '<span class="fail">█ RESULT: No Spyne video indicators detected in raw HTML</span>\n';
+        resultEl.innerHTML += '<span class="warn">⚠ SmartView-injected video loads via JavaScript and cannot be detected via fetch().</span>\n';
+        resultEl.innerHTML += '<span class="info">   Use the Puppeteer-based scraper for full detection.</span>\n';
+    }
+
+    btn.disabled = false;
+    statusEl.textContent = '';
+    statusEl.classList.remove('scanning');
+    saveScanHistory(url, found.length > 0 ? 'VIDEO_FOUND' : 'NO_VIDEO', found);
+}
+
+function saveScanHistory(url, result, signals) {
+    try {
+        const history = JSON.parse(localStorage.getItem('vr_scan_history') || '[]');
+        history.unshift({ url, result, signals, time: new Date().toISOString() });
+        if (history.length > 50) history.length = 50;
+        localStorage.setItem('vr_scan_history', JSON.stringify(history));
+        renderScanHistory();
+    } catch(_) {}
+}
+
+function renderScanHistory() {
+    try {
+        const history = JSON.parse(localStorage.getItem('vr_scan_history') || '[]');
+        if (!history.length) return;
+        document.getElementById('scan-history').innerHTML = history.slice(0, 20).map(h => `
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+                <span class="glow-dot ${h.result==='VIDEO_FOUND'?'green':h.result==='NO_VIDEO'?'red':'yellow'}"></span>
+                <a href="${esc(h.url)}" target="_blank" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${shortUrl(h.url)}</a>
+                <span style="font-size:11px;color:var(--text-muted);">${h.signals?.length || 0} signals</span>
+                <span style="font-size:10px;color:var(--text-muted);">${new Date(h.time).toLocaleString()}</span>
+            </div>`).join('');
+    } catch(_) {}
+}
+
+// ═══════════════════ ADMIN ═══════════════════
+function renderAdminPanel() {
+    document.getElementById('admin-users-list').innerHTML = AUTH_ALLOWED_EMAILS
+        .map(e => `<div style="padding:4px 0;border-bottom:1px solid var(--border);">
+            ${esc(e)} ${e === currentUser?.email ? '<span class="badge badge-active">YOU</span>' : ''}
+        </div>`).join('');
+}
+
+// ═══════════════════ INIT ═══════════════════
+document.getElementById('logout-btn').addEventListener('click', logout);
+
+function initGSI() {
+    if (typeof google === 'undefined' || !google.accounts) {
+        setTimeout(initGSI, 200);
+        return;
+    }
+    google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleCredentialResponse,
+        auto_select: true
+    });
+    checkSession();
+}
+initGSI();
+renderScanHistory();
+</script>
+</body>
+</html>
