@@ -853,15 +853,15 @@ async function loadSheetData() {
             team: r[2] || '',
             teamId: r[3] || '',
             website: r[4] || '',
-            total: parseInt(r[5]) || 0,
-            delivered: parseInt(r[6]) || 0,
-            rejected: parseInt(r[7]) || 0,
+            total: parseInt(String(r[5]).replace(/,/g,'')) || 0,
+            delivered: parseInt(String(r[6]).replace(/,/g,'')) || 0,
+            rejected: parseInt(String(r[7]).replace(/,/g,'')) || 0,
             scraperLink: r[8] || '',
             delivery: r[9] || '',
             scriptStatus: r[10] || '',
-            vdpsChecked: parseInt(r[11]) || 0,
+            vdpsChecked: parseInt(String(r[11]).replace(/,/g,'')) || 0,
             videoLive: (r[12] || '').toUpperCase(),
-            videoCount: parseInt(r[13]) || 0,
+            videoCount: parseInt(String(r[13]).replace(/,/g,'')) || 0,
             runStatus: r[14] || ''
         }));
         renderOverview();
